@@ -148,9 +148,11 @@ const account = {
    * Метод створює і повертає об'єкт транзакції.
    * Приймає суму і тип транзакції.
    */
-
+  randomId() {
+    return Math.floor(Math.random() * 10);
+   },
     createTransaction(amount, type) {
-      
+      return { id: this.randomId(), type, amount };
   },
   /*
    * Метод відповідає за додавання суми до балансу.
@@ -158,7 +160,15 @@ const account = {
    * Викликає createTransaction для створення об'єкта транзакції
    * після чого додає його в історію транзакцій
    */
-  deposit(amount) {},
+  deposit(amount) {
+    if (amount <= 0) {
+      return
+    }
+    this.balance += amount;
+    console.log(this.balance)
+    const transaction = this.createTransaction(amount, Transaction.DEPOSIT);
+    this.transactions.push(transaction);
+  },
 
   /*
    * Метод відповідає за зняття суми з балансу.
@@ -169,24 +179,44 @@ const account = {
    * Якщо amount більше, ніж поточний баланс, виводь повідомлення
    * про те, що зняття такої суми не можливо, недостатньо коштів.
    */
-  withdraw(amount) {},
+  withdraw(amount) {
+    if (amount > this.balance) {
+      return
+    }
+    this.balance -= amount;
+    console.log(this.balance)
+    const transaction = this.createTransaction(amount, Transaction.WITHDRAW);
+    this.transactions.push(transaction);
+  },
 
   /*
    * Метод повертає поточний баланс
    */
-  getBalance() {},
+  getBalance() {
+    return this.balance;
+  },
   /*
    * Метод шукає і повертає об'єкт транзакції по id
    */
-  getTransactionDetails(id) {},
+  getTransactionDetails(id) {
+    return this.transactions.find(transaction => transaction.id === id)
+  },
 
   /*
 
    * Метод повертає кількість коштів
    * певного типу транзакції з усієї історії транзакцій
    */
-  getTransactionTotal(type) {},
+  getTransactionTotal(type) {
+    return this.transactions.filter(transaction => transaction.type === type).reduce((acc, transaction) => acc + transaction.amount, 0);
+  },
 };
+account.deposit(100);
+account.withdraw(60);
+console.log(account.getBalance());
+console.log(account.transactions);
+console.log(account.getTransactionDetails(6));
+console.log(account.getTransactionTotal("deposit"));
 
 
 
